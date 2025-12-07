@@ -1,3 +1,5 @@
+import random
+import datetime
 from pyfiglet import figlet_format
 from rich.console import Console
 from rich.panel import Panel
@@ -5,6 +7,48 @@ from rich.table import Table
 from rich.text import Text
 
 console = Console()
+
+TIPS = [
+    "Type 'view' to see all your items.",
+    "Use 'search <keyword>' to quickly find an item.",
+    "The 'filter' command is powerful! Try 'filter category Tech'.",
+    "Organize your view with 'sort price desc'.",
+    "Use the 'new' command for a step-by-step wizard to add items.",
+    "Made a mistake? The 'undo' command can revert deletes and updates.",
+]
+
+class AuditLog:
+    def __init__(self, log_file="audit.log"):
+        self.log_file = log_file
+
+    def log_action(self, action: str, details: str):
+        """Logs an action with its details and timestamp to the audit file."""
+        timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        log_entry = f"{timestamp} | {action.upper()} | {details}\n"
+        with open(self.log_file, "a") as f:
+            f.write(log_entry)
+
+    def get_recent_actions(self, limit=10) -> list[str]:
+        """Retrieves the last 'limit' log entries from the audit file."""
+        try:
+            with open(self.log_file, "r") as f:
+                lines = f.readlines()[-limit:]
+            return lines
+        except FileNotFoundError:
+            return []
+
+def display_tip_of_the_day():
+    """Selects and displays a random tip in a panel."""
+    tip = random.choice(TIPS)
+    console.print(
+        Panel(
+            Text(tip, style="italic yellow"),
+            title="[bold cyan]💡 Tip of the Day[/bold cyan]",
+            border_style="cyan",
+            expand=False,
+        ),
+        justify="center",
+    )
 
 
 def display_startup_banner():
